@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Толик и ФЗ-230: Путёвка на море</title>
+    <!-- Шрифт Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(145deg, #1a2f3f 0%, #0f1e2a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: linear-gradient(165deg, #2c4a5c 0%, #1d3645 100%);
+            border-radius: 48px;
+            padding: 25px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(100,170,178,0.3);
+            border: 2px solid #64AAB2;
+        }
+
+        /* Верхняя панель с монетками */
+        .top-panel {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+            border-radius: 100px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #64AAB2;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .coins-display {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .coin-item {
+            width: 65px;
+            height: 65px;
+            position: relative;
+        }
+
+        .coin {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #f9e076, #d4a017);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 24px;
+            color: #5a3e0b;
+            text-shadow: 2px 2px 0 #ffd966;
+            box-shadow: 0 8px 0 #9e7b1f, 0 10px 15px rgba(0,0,0,0.4);
+            border: 2px solid #ffea9e;
+            transition: all 0.3s;
+        }
+
+        .coin.collected {
+            animation: coinToPiggy 0.8s forwards;
+        }
+
+        @keyframes coinToPiggy {
+            0% { transform: scale(1) translateY(0); opacity: 1; }
+            50% { transform: scale(1.3) translateY(-30px); opacity: 0.8; }
+            100% { transform: scale(0) translateY(100px); opacity: 0; }
+        }
+
+        .coin.failed {
+            animation: coinFail 0.6s forwards;
+        }
+
+        @keyframes coinFail {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.2) rotate(10deg); }
+            60% { transform: scale(1.2) rotate(-10deg); }
+            100% { transform: scale(1); filter: grayscale(1); opacity: 0.4; }
+        }
+
+        .coin.failed::after {
+            content: "❌";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 35px;
+            color: #ff4444;
+            text-shadow: 0 0 15px red;
+            z-index: 10;
+        }
+
+        .destination {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            border-radius: 60px;
+            border: 2px solid #64AAB2;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 0 #1a3a40;
+            box-shadow: 0 5px 0 #1e4a55;
+            white-space: nowrap;
+        }
+
+        .destination span {
+            color: #FFD966;
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+
+        /* Основной контент */
+        .main-game-area {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* Левая часть - Толик */
+        .tolik-area {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 48px;
+            padding: 25px;
+            border: 2px solid #64AAB2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+        }
+
+        .tolik-avatar {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #ffc285, #b35e1a);
+            border-radius: 50%;
+            border: 6px solid #64AAB2;
+            box-shadow: 0 15px 0 #3d6b73, 0 20px 25px black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+            transform: rotate(5deg);
+            transition: 0.2s;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .tolik-avatar::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 40%;
+            bottom: 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+        }
+
+        .speech-bubble {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 40px 40px 40px 15px;
+            position: relative;
+            font-weight: 600;
+            font-size: 1.2rem;
+            max-width: 280px;
+            color: #1d2c3a;
+            box-shadow: 10px 10px 0 #64AAB2, 0 10px 20px black;
+            border: 3px solid #fff3bf;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .speech-bubble::before {
+            content: "";
+            position: absolute;
+            left: -20px;
+            top: 40px;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid #fff3bf;
+            box-shadow: -5px 5px 0 #64AAB2;
+        }
+
+        .piggy-bank {
+            margin-top: 10px;
+            font-size: 2rem;
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            border-radius: 60px;
+            border: 2px solid gold;
+            color: gold;
+            font-weight: 800;
+        }
+
+        /* Правая часть - вопросы */
+        .quiz-area {
+            flex: 2;
+            min-width: 350px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(5px);
+            border-radius: 48px;
+            padding: 30px;
+            border: 2px solid #64AAB2;
+        }
+
+        .question-box {
+            background: #1e3a47;
+            padding: 25px;
+            border-radius: 32px;
+            margin-bottom: 25px;
+            border: 2px solid #64AAB2;
+            color: white;
+            font-weight: 600;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            box-shadow: 0 8px 0 #12424f;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: #2f5b6b;
+            border: 3px solid #7fcbd6;
+            color: white;
+            padding: 18px 12px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 6px 0 #12424f;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #3d7285;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #12424f;
+        }
+
+        .option-btn.selected {
+            background: #64AAB2;
+            border-color: white;
+            box-shadow: 0 4px 0 #12424f;
+            transform: translateY(2px);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .game-btn {
+            flex: 1;
+            background: #64AAB2;
+            border: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: 18px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 7px 0 #2d6f7a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid #b3ecf5;
+        }
+
+        .game-btn:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #2d6f7a;
+        }
+
+        .game-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+            transform: none;
+        }
+
+        .restart-btn {
+            background: #ffaa5e;
+            box-shadow: 0 7px 0 #b36b2a;
+            border-color: #ffe6b3;
+        }
+
+        /* Финальный экран */
+        .final-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-image {
+            font-size: 8rem;
+            filter: drop-shadow(0 20px 20px black);
+            margin: 30px;
+        }
+
+        .final-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: gold;
+            text-shadow: 0 5px 0 #b8860b;
+            margin: 20px;
+        }
+
+        .final-desc {
+            color: white;
+            font-size: 1.6rem;
+            margin: 30px;
+        }
+
+        @keyframes shake {
+            0%,100%{ transform: rotate(5deg); }
+            25%{ transform: rotate(15deg); }
+            50%{ transform: rotate(-5deg); }
+            75%{ transform: rotate(10deg); }
+        }
+
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        @media (max-width: 900px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .destination {
+                font-size: 1rem;
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="tolyanGame">
+        <!-- Шапка с монетками -->
+        <div class="top-panel">
+            <div class="coins-display">
+                <div v-for="(coin, idx) in 9" :key="idx" class="coin-item">
+                    <div class="coin" :class="coinStates[idx]">💰</div>
+                </div>
+            </div>
+            <div class="destination">
+                🎯 Цель Толика: <span>{{ destinationText }}</span>
+            </div>
+        </div>
+
+        <!-- Основная игра -->
+        <div class="main-game-area" v-if="!gameFinished">
+            <!-- Толик с репликами -->
+            <div class="tolik-area">
+                <div class="tolik-avatar" :class="{shake: tolikShake}">
+                    😎
+                </div>
+                <div class="speech-bubble">
+                    {{ tolikSpeech }}
+                </div>
+                <div class="piggy-bank">
+                    🐷 {{ collectedCoins }} / 9 монет
+                </div>
+            </div>
+
+            <!-- Викторина -->
+            <div class="quiz-area">
+                <div class="question-box">
+                    Вопрос {{ currentIndex + 1 }} из 9:<br>
+                    <span style="color:#FFD966;">{{ currentQuestion.text }}</span>
+                </div>
+
+                <div class="options-grid">
+                    <button v-for="(opt, idx) in currentQuestion.options" 
+                            :key="idx"
+                            class="option-btn"
+                            :class="{selected: selectedOption === idx}"
+                            @click="selectOption(idx)"
+                            :disabled="answerChecked">
+                        <span>{{ String.fromCharCode(65+idx) }}.</span> {{ opt }}
+                    </button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="game-btn" @click="checkAnswer" :disabled="!selectedOption || answerChecked">✅ Проверить</button>
+                    <button class="game-btn" @click="nextQuestion" :disabled="!answerChecked">⏩ Далее</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+        <div v-else class="final-screen">
+            <div class="final-image">{{ finalEmoji }}</div>
+            <div class="final-title">{{ finalTitle }}</div>
+            <div class="final-desc">{{ finalMessage }}</div>
+            <button class="game-btn restart-btn" @click="restartGame">🔄 Сыграть ещё, Толик!</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <script>
+        new Vue({
+            el: '#tolyanGame',
+            data: {
+                // Вопросы по ФЗ-230 (исправленные)
+                questions: [
+                    {
+                        text: 'В течение скольки дней кредитор обязан уведомить должника о привлечении коллекторов?',
+                        options: ['3 рабочих дня', '5 рабочих дней', '7 рабочих дней', '10 рабочих дней'],
+                        correct: 1,
+                        explanation: 'п. 1 ст. 9 ФЗ-230: 5 рабочих дней'
+                    },
+                    {
+                        text: 'Через сколько месяцев должник может написать отказ от взаимодействия?',
+                        options: ['2 месяца', '3 месяца', '4 месяца', '6 месяцев'],
+                        correct: 2,
+                        explanation: 'п. 1 ст. 8 ФЗ-230: не ранее чем через 4 месяца'
+                    },
+                    {
+                        text: 'Сколько раз в неделю можно встречаться с должником лично?',
+                        options: ['1 раз', '2 раза', '3 раза', '4 раза'],
+                        correct: 0,
+                        explanation: 'п. 3 ст. 7 ФЗ-230: не более 1 раза в неделю'
+                    },
+                    {
+                        text: 'Сколько СМС можно отправлять должнику в сутки?',
+                        options: ['1', '2', '3', '4'],
+                        correct: 1,
+                        explanation: 'п. 3 ст. 7 ФЗ-230: не более 2 раз в сутки'
+                    },
+                    {
+                        text: 'Можно ли звонить должнику в воскресенье?',
+                        options: ['Можно', 'Нельзя', 'Можно, если согласен', 'Только утром'],
+                        correct: 1,
+                        explanation: 'п. 3 ст. 7 ФЗ-230: в воскресенье взаимодействие запрещено'
+                    },
+                    {
+                        text: 'Можно ли сообщать о долге маме должника без его согласия?',
+                        options: ['Можно', 'Нельзя', 'Можно, если поручитель', 'Можно по запросу'],
+                        correct: 1,
+                        explanation: 'ст. 6 ФЗ-230: запрещено разглашать долг третьим лицам'
+                    },
+                    {
+                        text: 'Со скольки утра можно звонить должнику в будни?',
+                        options: ['6:00', '7:00', '8:00', '9:00'],
+                        correct: 2,
+                        explanation: 'п. 3 ст. 7 ФЗ-230: с 8:00'
+                    },
+                    {
+                        text: 'До скольки вечера можно звонить в будни?',
+                        options: ['20:00', '21:00', '22:00', '23:00'],
+                        correct: 2,
+                        explanation: 'п. 3 ст. 7 ФЗ-230: до 22:00'
+                    },
+                    {
+                        text: 'Можно ли применять физическую силу к должнику?',
+                        options: ['Можно', 'Нельзя', 'В исключительных случаях', 'Если должен много'],
+                        correct: 1,
+                        explanation: 'ст. 6 ФЗ-230: запрещены любые действия, опасные для жизни'
+                    }
+                ],
+                currentIndex: 0,
+                selectedOption: null,
+                answerChecked: false,
+                score: 0,
+                coinStates: Array(9).fill(''), // '', 'collected', 'failed'
+                tolikSpeech: 'Ну чё, Галка сказала или Мальдивы, или к тёще... Погнали!',
+                tolikShake: false,
+                gameFinished: false
+            },
+            computed: {
+                currentQuestion() {
+                    return this.questions[this.currentIndex];
+                },
+                collectedCoins() {
+                    return this.coinStates.filter(s => s === 'collected').length;
+                },
+                destinationText() {
+                    const coins = this.collectedCoins;
+                    if (coins >= 8) return 'МАЛЬДИВЫ 🌴';
+                    if (coins >= 6) return 'ТУРЦИЯ 🏖️';
+                    if (coins >= 4) return 'ЗАГОРОДНЫЙ ДОМ 🏡';
+                    return 'К ТЁЩЕ В ДЕРЕВНЮ 👵';
+                },
+                // Финальные результаты
+                finalEmoji() {
+                    const coins = this.collectedCoins;
+                    if (coins >= 8) return '🏝️';
+                    if (coins >= 6) return '🇹🇷';
+                    if (coins >= 4) return '🏡';
+                    return '👵';
+                },
+                finalTitle() {
+                    const coins = this.collectedCoins;
+                    if (coins >= 8) return 'МАЛЬДИВЫ!';
+                    if (coins >= 6) return 'ТУРЦИЯ!';
+                    if (coins >= 4) return 'ЗАГОРОДНЫЙ ДОМ';
+                    return 'К ТЁЩЕ В ГОСТИ';
+                },
+                finalMessage() {
+                    const coins = this.collectedCoins;
+                    if (coins >= 8) return 'Толик, ты красава! Галка в восторге, летим на Мальдивы! ✈️';
+                    if (coins >= 6) return 'Неплохо, Толик! Турция будет, Галка довольна! 🌊';
+                    if (coins >= 4) return 'Ну, загородный дом... Галка не в восторге, но терпимо. 🍢';
+                    return 'Эх, Толик... Поедешь к тёще пить чай с пирожками. 🫖';
+                }
+            },
+            methods: {
+                selectOption(idx) {
+                    if (!this.answerChecked) {
+                        this.selectedOption = idx;
+                    }
+                },
+                checkAnswer() {
+                    if (this.selectedOption === null || this.answerChecked) return;
+
+                    const isCorrect = (this.selectedOption === this.currentQuestion.correct);
+                    const coinIndex = this.currentIndex;
+
+                    // Анимация тряски Толика
+                    this.tolikShake = true;
+                    setTimeout(() => this.tolikShake = false, 400);
+
+                    if (isCorrect) {
+                        this.score++;
+                        this.coinStates[coinIndex] = 'collected';
+                        this.tolikSpeech = this.getRandomPhrase('correct');
+                    } else {
+                        this.coinStates[coinIndex] = 'failed';
+                        this.tolikSpeech = this.getRandomPhrase('incorrect') + ' Правильный ответ: ' + this.currentQuestion.options[this.currentQuestion.correct];
+                    }
+
+                    this.answerChecked = true;
+                },
+                nextQuestion() {
+                    if (!this.answerChecked) return;
+
+                    if (this.currentIndex === this.questions.length - 1) {
+                        this.gameFinished = true;
+                    } else {
+                        this.currentIndex++;
+                        this.selectedOption = null;
+                        this.answerChecked = false;
+                    }
+                },
+                restartGame() {
+                    this.currentIndex = 0;
+                    this.selectedOption = null;
+                    this.answerChecked = false;
+                    this.score = 0;
+                    this.coinStates = Array(9).fill('');
+                    this.tolikSpeech = 'Ну чё, Галка сказала или Мальдивы, или к тёще... Погнали!';
+                    this.gameFinished = false;
+                },
+                getRandomPhrase(type) {
+                    const correctPhrases = [
+                        'О, нормуль! Галка, я монетку заработал!',
+                        'Есть! Премия капает!',
+                        'Во, закон я выучил, не зря корки грыз!',
+                        'Галка, ещё одна монетка в копилку!',
+                        'Я красавчик, конечно!'
+                    ];
+                    const incorrectPhrases = [
+                        'Блин, облажался... Галка не простит...',
+                        'Ну ё-моё, опять я накосячил!',
+                        'Твою ж дивизию, не туда нажал!',
+                        'Галя, прости, я тупанул...',
+                        'Кошмар, тёща ближе...'
+                    ];
+                    
+                    if (type === 'correct') {
+                        return correctPhrases[Math.floor(Math.random() * correctPhrases.length)];
+                    } else {
+                        return incorrectPhrases[Math.floor(Math.random() * incorrectPhrases.length)];
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
